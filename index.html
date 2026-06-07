@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sri Aakrithis AI - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-tint":"#006688","on-primary":"#ffffff","error-container":"#ffdad6","secondary-fixed":"#d0e4ff","surface-variant":"#cee6f2","background":"#f3fbff","inverse-primary":"#78d1fe","surface-container-highest":"#cee6f2","surface-bright":"#f3fbff","secondary":"#3a6188","surface-container-lowest":"#ffffff","on-surface-variant":"#3f484e","tertiary-fixed-dim":"#83cfff","on-error-container":"#93000a","on-primary-fixed-variant":"#004d67","inverse-on-surface":"#def4ff","secondary-container":"#acd2ff","tertiary-container":"#007dae","on-error":"#ffffff","error":"#ba1a1a","surface":"#f3fbff","on-background":"#061e26","on-secondary-container":"#335a82","on-tertiary":"#ffffff","secondary-fixed-dim":"#a4caf7","surface-container-low":"#e5f6ff","primary-fixed":"#c2e8ff","on-secondary":"#ffffff","primary-fixed-dim":"#78d1fe","on-tertiary-fixed-variant":"#004c6b","primary":"#006485","surface-container-high":"#d4ecf7","on-tertiary-fixed":"#001e2d","on-secondary-fixed-variant":"#20496f","primary-container":"#007ea7","on-surface":"#061e26","outline-variant":"#bec8cf","inverse-surface":"#1d333c","tertiary":"#00638a","tertiary-fixed":"#c6e7ff","surface-container":"#d9f2fd","on-tertiary-container":"#fdfdff","on-primary-container":"#fdfdff","surface-dim":"#c6dee9","on-secondary-fixed":"#001d35","outline":"#6f787f","on-primary-fixed":"#001e2b"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"container-max":"1440px","base":"4px","md":"16px","sm":"8px","margin":"32px","lg":"24px","gutter":"24px","xl":"40px","xs":"4px"},"fontFamily":{"label-sm":["Inter"],"display-lg":["Inter"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"],"headline-lg":["Inter"],"headline-lg-mobile":["Inter"],"body-lg":["Inter"],"headline-md":["Inter"]},"fontSize":{"label-sm":["12px",{"lineHeight":"16px","fontWeight":"600"}],"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.05em","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}]}}}}
+</script>
+<style>
+body{font-family:'Inter',sans-serif;background-color:#f3fbff;}
+.material-symbols-outlined{font-variation-settings:'FILL'0,'wght'400,'GRAD'0,'opsz'24;display:inline-block;vertical-align:middle;}
+
+/* Waveform Animation */
+.wave-container{display:flex;align-items:center;gap:3px;height:32px;}
+.wave-bar{background:#007ea7;width:3px;border-radius:10px;animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{height:8px}50%{height:28px}}
+.wave-bar:nth-child(2){animation-delay:0.1s}
+.wave-bar:nth-child(3){animation-delay:0.2s}
+.wave-bar:nth-child(4){animation-delay:0.3s}
+.wave-bar:nth-child(5){animation-delay:0.4s}
+.wave-bar:nth-child(6){animation-delay:0.5s}
+
+/* Live Indicator Pulse */
+.live-pulse{position:relative;width:8px;height:8px;background:#22c55e;border-radius:50%}
+.live-pulse::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;background:#22c55e;opacity:0.6;animation:ripple 1.5s infinite ease-out}
+@keyframes ripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.5);opacity:0}}
+
+/* Glassmorphism */
+.glass{backdrop-filter:blur(12px);background:rgba(255,255,255,0.8)}
+.glass-card{backdrop-filter:blur(12px);background-color:rgba(255,255,255,0.8)}
+.glass-panel{background:rgba(255,255,255,0.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.custom-glass{background:rgba(255,255,255,0.8);backdrop-filter:blur(12px);border:1px solid rgba(229,231,235,0.5)}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cee6f2;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#007ea7}
+.pipeline-scroll::-webkit-scrollbar{height:8px}
+.pipeline-scroll::-webkit-scrollbar-track{background:transparent}
+.pipeline-scroll::-webkit-scrollbar-thumb{background:#E5E7EB;border-radius:10px}
+.pipeline-scroll::-webkit-scrollbar-thumb:hover{background:#CBD5E1}
+.hide-scrollbar::-webkit-scrollbar{display:none}
+
+/* Pulse Ring */
+.pulse-ring{animation:pulse-ring 2s cubic-bezier(0.455,0.03,0.515,0.955) infinite}
+@keyframes pulse-ring{0%{transform:scale(0.33);opacity:1}80%,100%{opacity:0}}
+
+/* Bento Grid */
+.bento-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+
+/* Chart Gradient */
+.chart-gradient-area{background:linear-gradient(180deg,rgba(0,126,167,0.15)0%,rgba(0,126,167,0)100%)}
+
+/* Animations */
+.animate-pulse-slow{animation:pulse-slow 2s cubic-bezier(0.4,0,0.6,1) infinite}
+@keyframes pulse-slow{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* Page sections */
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* AI Panel transition */
+#ai-panel{transition:transform 0.3s ease}
+#ai-panel.open{transform:translateX(0)}
+</style>
+</head>
+<body class="text-on-surface">
+
+<!-- ====== SIDEBAR ====== -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-[#00171F] shadow-md flex flex-col overflow-y-auto z-50">
+<div class="px-lg py-xl">
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">Sri Aakrithis AI</h1>
+<p class="font-label-md text-label-md text-on-primary/60 mt-xs">Receptionist</p>
+</div>
+<nav class="flex-1 px-sm">
+<ul class="space-y-base">
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm border-l-4 border-primary bg-surface-variant/10 text-on-primary font-bold backdrop-blur-md transition-all duration-200" data-page="overview" href="#" onclick="switchPage('overview');return false;">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Overview</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="crm" href="#" onclick="switchPage('crm');return false;">
+<span class="material-symbols-outlined">groups</span>
+<span class="font-label-md text-label-md">CRM</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="analytics" href="#" onclick="switchPage('analytics');return false;">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-label-md text-label-md">Analytics</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="calendar" href="#" onclick="return false;">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-md text-label-md">Calendar</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="patients" href="#" onclick="return false;">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Patients</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="calls" href="#" onclick="switchPage('calls');return false;">
+<span class="material-symbols-outlined">call</span>
+<span class="font-label-md text-label-md">Calls</span>
+</a>
+</li>
+<li>
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200" data-page="ai-agent" href="#" onclick="return false;">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="font-label-md text-label-md">AI Agent</span>
+</a>
+</li>
+</ul>
+</nav>
+<div class="p-lg mt-auto">
+<a class="nav-link flex items-center gap-md px-md py-sm text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors duration-200 rounded-lg" data-page="settings" href="#" onclick="return false;">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+<div class="mt-lg flex items-center gap-md px-md">
+<img alt="Clinic Logo" class="w-10 h-10 rounded-full border-2 border-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxNg0y4jYz5Dt413CNAoBr3rIYU07bjilCcfhu3K3dvxgn4vtfcOOoye7itnnWRchIy0k9CSSfcTfeuaVcrTeEr2bu2AlwEr59bJzA53tOFMh_ulDHsyKB_aZWo-RY1bnRqBnG9DvSZzbxaEQib1PrSIXPSWkgSzFIOdbqHBPHFHhotFFvLCjHnzaB7yZwiqgQeF2kxOb11YlJZC2kUIjWGkX0UK3AduLTwN79VRL96musYamG6HsTg3vHO9qfSdSfLse_Z12ti2Yi"/>
+<div class="overflow-hidden">
+<p class="font-label-sm text-on-primary text-xs truncate">Clinic Admin</p>
+<p class="font-label-sm text-on-primary/40 text-[10px] truncate">admin@aakrithis.com</p>
+</div>
+</div>
+</div>
+</aside>
+
+<!-- ====== TOP HEADER ====== -->
+<header class="fixed top-0 right-0 h-20 w-[calc(100%-280px)] bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 flex justify-between items-center px-lg ml-[280px] z-40">
+<div class="flex items-center gap-md bg-surface-container-low px-md py-sm rounded-full w-[400px]">
+<span class="material-symbols-outlined text-outline">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-full placeholder:text-outline-variant" placeholder="Search patients, calls, or records..." type="text" id="headerSearch"/>
+</div>
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-md mr-md">
+<button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+<span class="material-symbols-outlined">contrast</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+<span class="material-symbols-outlined">calendar_month</span>
+</button>
+</div>
+<div class="flex items-center gap-sm px-md py-xs bg-primary/10 rounded-full border border-primary/20">
+<div class="live-pulse"></div>
+<span class="font-label-md text-primary">AI: Live</span>
+</div>
+<div class="flex items-center gap-sm" id="headerProfile">
+<div class="text-right hidden xl:block">
+<p class="font-label-md text-label-md text-on-surface" id="headerName">Clinic Reception</p>
+<p class="text-[10px] text-on-surface-variant uppercase" id="headerRole">Admin</p>
+</div>
+<img alt="User Avatar" class="w-10 h-10 rounded-full border-2 border-primary/20" id="headerAvatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxNg0y4jYz5Dt413CNAoBr3rIYU07bjilCcfhu3K3dvxgn4vtfcOOoye7itnnWRchIy0k9CSSfcTfeuaVcrTeEr2bu2AlwEr59bJzA53tOFMh_ulDHsyKB_aZWo-RY1bnRqBnG9DvSZzbxaEQib1PrSIXPSWkgSzFIOdbqHBPHFHhotFFvLCjHnzaB7yZwiqgQeF2kxOb11YlJZC2kUIjWGkX0UK3AduLTwN79VRL96musYamG6HsTg3vHO9qfSdSfLse_Z12ti2Yi"/>
+</div>
+</div>
+</header>
+
+<!-- ====== MAIN CONTENT WRAPPER ====== -->
+<main class="ml-[280px] mt-20 p-margin max-w-container-max mx-auto min-h-[calc(100vh-80px)]">
+
+<!-- ============ PAGE 1: OVERVIEW ============ -->
+<section class="page-section active" id="page-overview">
+<header class="mb-xl">
+<h2 class="font-headline-lg text-headline-lg text-on-background">Good Morning, Clinic Reception</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Here's what's happening with your AI Agent today.</p>
+</header>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-lg mb-xl">
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm"><span class="text-on-surface-variant font-label-md">Total Calls</span><span class="text-green-600 font-label-sm">+12%</span></div>
+<h3 class="font-headline-md text-headline-md font-bold">1,284</h3>
+<div class="mt-md h-8 flex items-end gap-[2px]"><div class="bg-primary/20 w-full h-[40%]" style="border-radius:2px"></div><div class="bg-primary/20 w-full h-[60%]" style="border-radius:2px"></div><div class="bg-primary/20 w-full h-[30%]" style="border-radius:2px"></div><div class="bg-primary/40 w-full h-[70%]" style="border-radius:2px"></div><div class="bg-primary/60 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary w-full h-[90%]" style="border-radius:2px"></div></div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm"><span class="text-on-surface-variant font-label-md">Appointments</span><span class="text-green-600 font-label-sm">+8%</span></div>
+<h3 class="font-headline-md text-headline-md font-bold">412</h3>
+<div class="mt-md h-8 flex items-end gap-[2px]"><div class="bg-primary/20 w-full h-[20%]" style="border-radius:2px"></div><div class="bg-primary/20 w-full h-[40%]" style="border-radius:2px"></div><div class="bg-primary/40 w-full h-[60%]" style="border-radius:2px"></div><div class="bg-primary/20 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary/60 w-full h-[80%]" style="border-radius:2px"></div><div class="bg-primary w-full h-[100%]" style="border-radius:2px"></div></div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm"><span class="text-on-surface-variant font-label-md">Booking Rate</span><span class="text-green-600 font-label-sm">+2.4%</span></div>
+<h3 class="font-headline-md text-headline-md font-bold">32.1%</h3>
+<div class="mt-md h-8 flex items-end gap-[2px]"><div class="bg-primary/10 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary/20 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary/30 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary/40 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary/50 w-full h-[50%]" style="border-radius:2px"></div><div class="bg-primary w-full h-[50%]" style="border-radius:2px"></div></div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm"><span class="text-on-surface-variant font-label-md">Revenue Est.</span><span class="text-green-600 font-label-sm">+18%</span></div>
+<h3 class="font-headline-md text-headline-md font-bold">$12.4k</h3>
+<div class="mt-md h-8 flex items-end gap-[2px]"><div class="bg-primary/20 w-full h-[20%]" style="border-radius:2px"></div><div class="bg-primary/30 w-full h-[45%]" style="border-radius:2px"></div><div class="bg-primary/40 w-full h-[30%]" style="border-radius:2px"></div><div class="bg-primary/50 w-full h-[70%]" style="border-radius:2px"></div><div class="bg-primary/60 w-full h-[85%]" style="border-radius:2px"></div><div class="bg-primary w-full h-[95%]" style="border-radius:2px"></div></div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 hover:shadow-[0px_10px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm"><span class="text-on-surface-variant font-label-md">Missed Calls</span><span class="text-red-600 font-label-sm">-4%</span></div>
+<h3 class="font-headline-md text-headline-md font-bold">14</h3>
+<div class="mt-md h-8 flex items-end gap-[2px]"><div class="bg-error/10 w-full h-[90%]" style="border-radius:2px"></div><div class="bg-error/20 w-full h-[80%]" style="border-radius:2px"></div><div class="bg-error/30 w-full h-[60%]" style="border-radius:2px"></div><div class="bg-error/40 w-full h-[40%]" style="border-radius:2px"></div><div class="bg-error/60 w-full h-[25%]" style="border-radius:2px"></div><div class="bg-error w-full h-[15%]" style="border-radius:2px"></div></div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+<section class="lg:col-span-8">
+<div class="bg-surface-container-lowest p-xl rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border-2 border-primary/10 relative overflow-hidden h-full">
+<div class="absolute -top-24 -right-24 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="flex justify-between items-center mb-xl">
+<div class="flex items-center gap-md">
+<div class="p-md bg-primary/10 rounded-xl"><span class="material-symbols-outlined text-primary scale-125">smart_toy</span></div>
+<div><h4 class="font-headline-md text-headline-md font-bold">AI Agent Live Status</h4>
+<div class="flex items-center gap-sm mt-xs"><div class="live-pulse"></div><span class="font-label-md text-green-600 uppercase tracking-wider">Active Monitoring</span></div></div>
+</div>
+<div class="text-right"><div class="wave-container"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+<span class="font-label-sm text-on-surface-variant/60 block mt-xs">Processing voice...</span></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-lg mb-xl">
+<div class="bg-background/50 p-md rounded-lg border border-outline-variant/20"><p class="font-label-sm text-on-surface-variant/70 uppercase mb-xs">Current Call</p><p class="font-body-lg text-body-lg font-bold">John Doe</p></div>
+<div class="bg-background/50 p-md rounded-lg border border-outline-variant/20"><p class="font-label-sm text-on-surface-variant/70 uppercase mb-xs">Language</p><p class="font-body-lg text-body-lg font-bold">English (US)</p></div>
+<div class="bg-background/50 p-md rounded-lg border border-outline-variant/20"><p class="font-label-sm text-on-surface-variant/70 uppercase mb-xs">Duration</p><p class="font-body-lg text-body-lg font-bold text-primary">04:22</p></div>
+<div class="bg-background/50 p-md rounded-lg border border-outline-variant/20"><p class="font-label-sm text-on-surface-variant/70 uppercase mb-xs">Sentiment</p>
+<div class="flex items-center gap-xs"><span class="material-symbols-outlined text-green-500 text-sm" style="font-variation-settings:'FILL'1">sentiment_very_satisfied</span><p class="font-body-lg text-body-lg font-bold text-green-600">Positive</p></div></div>
+</div>
+<div class="bg-[#00171F] rounded-xl p-lg relative group">
+<div class="flex justify-between items-center mb-md border-b border-white/10 pb-sm"><span class="text-on-primary/60 font-label-md">Live Transcript</span><span class="text-primary font-label-sm animate-pulse">Syncing...</span></div>
+<div class="space-y-md max-h-[160px] overflow-y-auto pr-md" id="overviewTranscript">
+<div class="flex gap-md"><span class="text-primary font-bold font-label-sm shrink-0">AI:</span><p class="text-on-primary/90 font-body-sm">I understand you're experiencing some shoulder pain. Would you like to schedule an appointment with Dr. Sri Aakrithis today?</p></div>
+<div class="flex gap-md"><span class="text-white/40 font-bold font-label-sm shrink-0">JD:</span><p class="text-on-primary/70 font-body-sm italic">Yes, please. Sometime in the afternoon if possible. The pain has been persistent for three days now.</p></div>
+<div class="flex gap-md"><span class="text-primary font-bold font-label-sm shrink-0">AI:</span><p class="text-on-primary/90 font-body-sm">Checking the calendar... We have a slot open at 2:30 PM. Does that work for you?</p></div>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#00171F] to-transparent pointer-events-none rounded-b-xl"></div>
+</div>
+</div>
+</section>
+<section class="lg:col-span-4">
+<div class="bg-surface-container-lowest p-xl rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 flex flex-col h-full">
+<div class="flex justify-between items-center mb-lg"><h4 class="font-headline-md text-headline-md font-bold">Call Queue</h4><span class="bg-primary/10 text-primary px-sm py-xs rounded-full font-label-sm">4 Waiting</span></div>
+<div class="space-y-md overflow-y-auto flex-1">
+<div class="flex items-center gap-md p-md rounded-xl hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 group"><div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold">SA</div><div class="flex-1"><h5 class="font-label-md text-on-surface">Sarah Ahmed</h5><p class="font-label-sm text-on-surface-variant/60">Follow-up Inquiry</p></div><div class="text-right"><p class="font-label-sm text-on-surface font-bold">In 2m</p><span class="text-[10px] text-primary bg-primary/10 px-xs py-[2px] rounded uppercase font-bold">Priority</span></div></div>
+<div class="flex items-center gap-md p-md rounded-xl hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 group"><div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold">MK</div><div class="flex-1"><h5 class="font-label-md text-on-surface">Michael Kean</h5><p class="font-label-sm text-on-surface-variant/60">Insurance Verification</p></div><div class="text-right"><p class="font-label-sm text-on-surface font-bold">In 5m</p></div></div>
+<div class="flex items-center gap-md p-md rounded-xl hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 group"><div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold">PL</div><div class="flex-1"><h5 class="font-label-md text-on-surface">Priya Lakshmi</h5><p class="font-label-sm text-on-surface-variant/60">Rescheduling</p></div><div class="text-right"><p class="font-label-sm text-on-surface font-bold">In 12m</p></div></div>
+<div class="flex items-center gap-md p-md rounded-xl hover:bg-surface-container transition-colors border border-transparent hover:border-outline-variant/30 group"><div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold">RB</div><div class="flex-1"><h5 class="font-label-md text-on-surface">Robert Brown</h5><p class="font-label-sm text-on-surface-variant/60">General Query</p></div><div class="text-right"><p class="font-label-sm text-on-surface font-bold">In 18m</p></div></div>
+</div>
+<button class="mt-xl w-full py-md border-2 border-dashed border-outline-variant text-outline hover:border-primary hover:text-primary transition-all rounded-xl font-label-md flex items-center justify-center gap-sm"><span class="material-symbols-outlined">add</span> Manual Call Entry</button>
+</div>
+</section>
+</div>
+<section class="mt-xl">
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.03)] border border-outline-variant/30 overflow-hidden">
+<div class="px-xl py-lg border-b border-outline-variant/30 flex justify-between items-center"><h4 class="font-headline-md text-headline-md font-bold">Recent Call Logs</h4><button class="text-primary font-label-md hover:underline">View All History</button></div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse"><thead><tr class="bg-background"><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase">Time</th><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase">Patient</th><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase">Intent</th><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase">Duration</th><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase">Outcome</th><th class="px-xl py-md font-label-sm text-on-surface-variant uppercase text-right">Actions</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/20">
+<tr class="hover:bg-surface-container/50 transition-colors"><td class="px-xl py-md font-body-sm">09:12 AM</td><td class="px-xl py-md font-label-md">James Wilson</td><td class="px-xl py-md"><span class="px-sm py-xs bg-surface-container-high rounded text-[11px] font-bold text-on-surface-variant">BOOKING</span></td><td class="px-xl py-md font-body-sm">03:45</td><td class="px-xl py-md"><div class="flex items-center gap-xs text-green-600 font-label-sm"><span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL'1">check_circle</span>Scheduled</div></td><td class="px-xl py-md text-right"><button class="material-symbols-outlined text-outline hover:text-primary transition-all">more_vert</button></td></tr>
+<tr class="hover:bg-surface-container/50 transition-colors"><td class="px-xl py-md font-body-sm">08:55 AM</td><td class="px-xl py-md font-label-md">Elena Rodriguez</td><td class="px-xl py-md"><span class="px-sm py-xs bg-surface-container-high rounded text-[11px] font-bold text-on-surface-variant">INQUIRY</span></td><td class="px-xl py-md font-body-sm">01:20</td><td class="px-xl py-md"><div class="flex items-center gap-xs text-on-surface-variant font-label-sm"><span class="material-symbols-outlined text-sm">info</span>Resolved</div></td><td class="px-xl py-md text-right"><button class="material-symbols-outlined text-outline hover:text-primary transition-all">more_vert</button></td></tr>
+<tr class="hover:bg-surface-container/50 transition-colors"><td class="px-xl py-md font-body-sm">08:32 AM</td><td class="px-xl py-md font-label-md">Thomas Muller</td><td class="px-xl py-md"><span class="px-sm py-xs bg-surface-container-high rounded text-[11px] font-bold text-on-surface-variant">EMERGENCY</span></td><td class="px-xl py-md font-body-sm">05:12</td><td class="px-xl py-md"><div class="flex items-center gap-xs text-primary font-label-sm"><span class="material-symbols-outlined text-sm">arrow_forward</span>Escalated</div></td><td class="px-xl py-md text-right"><button class="material-symbols-outlined text-outline hover:text-primary transition-all">more_vert</button></td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+</section>
+
+<!-- ============ PAGE 2: CRM ============ -->
+<section class="page-section" id="page-crm">
+<div class="flex justify-between items-end mb-lg">
+<div><h2 class="font-headline-lg text-headline-lg text-on-surface">Patient Pipeline</h2><p class="text-on-surface-variant font-body-md">Manage your patient journey from first lead to visited status.</p></div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-sm px-md py-sm rounded-lg border border-outline-variant text-on-surface-variant font-label-md hover:bg-surface-container-high transition-all"><span class="material-symbols-outlined text-[18px]">filter_list</span> Filter</button>
+<button class="flex items-center gap-sm px-md py-sm rounded-lg border border-outline-variant text-on-surface-variant font-label-md hover:bg-surface-container-high transition-all"><span class="material-symbols-outlined text-[18px]">sort</span> Sort</button>
+<button class="flex items-center gap-sm px-md py-sm rounded-lg bg-primary-container text-on-primary-container font-label-md hover:shadow-md transition-all active:scale-95"><span class="material-symbols-outlined text-[18px]">add</span> New Patient Lead</button>
+</div>
+</div>
+<div class="overflow-x-auto pipeline-scroll pb-lg">
+<div class="flex gap-lg min-w-max">
+<!-- New Lead -->
+<div class="w-[320px] flex flex-col gap-md">
+<div class="flex items-center justify-between px-sm"><div class="flex items-center gap-sm"><h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest">New Lead</h3><span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full text-[10px] font-bold">12</span></div><button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[20px]">more_horiz</span></button></div>
+<div class="flex-1 bg-surface-container-low/50 rounded-xl p-sm space-y-md overflow-y-auto border border-dashed border-outline-variant/50">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/20 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer group">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-bold">General Checkup</span><div class="flex items-center gap-1 text-primary"><span class="font-label-sm text-label-sm">94</span><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL'1">bolt</span></div></div>
+<h4 class="font-bold text-on-surface mb-xs group-hover:text-primary transition-colors">Arjun Mehra</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">call</span> +91 98765 43210</p><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">schedule</span> Added 2h ago</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">😊</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Positive</span></div><div class="w-8 h-8 rounded-full border-2 border-surface-container overflow-hidden"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALySVeY7ePwOQzj0mwlCzZ9lMmup9-QjS1xI87gDUPR99cvILBq3KdNCDXZsYtn2OyPYEDJd3BO_9WxuRadBX8-fDgp72yeLeeSUga44769eAZ8plC56ktu_ZV1C4O2gvxvIDuVT-Hi30s1OGOW3OmxbyrE5_i2D9dpiJ6AanvanxzAOl4M5nQPhF4zeYlV8ZOC7U8oC7YuSU7UBNzCduGGfGKnajqLqTj4hazr7umMVRVuBS4__1-s726csL8XAPfO5ID9dYGPvQV"/></div></div>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/20 hover:shadow-lg transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-bold">Pediatrics</span><div class="flex items-center gap-1 text-on-surface-variant/50"><span class="font-label-sm text-label-sm">78</span><span class="material-symbols-outlined text-[14px]">bolt</span></div></div>
+<h4 class="font-bold text-on-surface mb-xs">Sarah Khan</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">call</span> +91 98234 11223</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">😐</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Neutral</span></div><div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-[10px] font-bold text-on-primary-fixed-variant">SK</div></div>
+</div>
+</div>
+</div>
+<!-- Contacted -->
+<div class="w-[320px] flex flex-col gap-md">
+<div class="flex items-center justify-between px-sm"><div class="flex items-center gap-sm"><h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest">Contacted</h3><span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full text-[10px] font-bold">8</span></div><button class="text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined text-[20px]">more_horiz</span></button></div>
+<div class="flex-1 bg-surface-container-low/50 rounded-xl p-sm space-y-md overflow-y-auto border border-dashed border-outline-variant/50">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/20 hover:shadow-lg transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-bold">Urgent</span><div class="flex items-center gap-1 text-primary"><span class="font-label-sm text-label-sm">98</span><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL'1">bolt</span></div></div>
+<h4 class="font-bold text-on-surface mb-xs">Vikram Singh</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">chat</span> WhatsApp: Waiting</p><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">history</span> Last: Call (30m ago)</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">😊</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Positive</span></div>
+<div class="flex -space-x-2"><div class="w-8 h-8 rounded-full border-2 border-surface-container-lowest overflow-hidden"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxyRo88_nt02oZmvTN2EJjFnp3iMzyt1817okdJI5wHPKyjUX47b_pkzbEsieeN__lc1VquxyQchoYdz1WozS7J9TQxA6dYKDGRIdHH18oi0FwbFu5SlBXxnz3yAA5uQo91qfVcJqzxL5KYZUtV0RtYdcLs2giqlxKippiozi87sWF7OzSdK42Pg5IWX9-4En1EJKBPTHoRVUC4UHeQxQ-nCOlLGhKJe61Jxg1mO82AsL7kuqH6g2SqIw9DztuwldN7otLHcGMybL5"/></div><div class="w-8 h-8 rounded-full bg-primary-container border-2 border-surface-container-lowest flex items-center justify-center"><span class="material-symbols-outlined text-[14px] text-on-primary-container">smart_toy</span></div></div></div>
+</div>
+</div>
+</div>
+<!-- Interested -->
+<div class="w-[320px] flex flex-col gap-md">
+<div class="flex items-center justify-between px-sm"><div class="flex items-center gap-sm"><h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest">Interested</h3><span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full text-[10px] font-bold">5</span></div></div>
+<div class="flex-1 bg-surface-container-low/50 rounded-xl p-sm space-y-md overflow-y-auto border border-dashed border-outline-variant/50">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/20 hover:shadow-lg transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-bold">Dermatology</span><div class="flex items-center gap-1 text-primary"><span class="font-label-sm text-label-sm">92</span><span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL'1">bolt</span></div></div>
+<h4 class="font-bold text-on-surface mb-xs">Ananya Roy</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">description</span> Enquired about Laser treatment</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">😊</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Very Positive</span></div><div class="w-8 h-8 rounded-full border-2 border-surface-container-lowest overflow-hidden"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWMU61srrVESUL4i6IWCiJ036laYUiXT0XmJosZSYSmKA_puuHdPhZb0uUbJKpAQKE1s4YY-HKai62D6zvwqvQwIyXru2CkxQLxs9sMFFGN_M1Pm_AJEn9nwnJEhRD_NgkWKoqcIMhgSwrjvzisY6ic9pMOxTwpgJu5y2Qr3qAMse_vsRATQf_c-MkC_1d_w8te9TnXR5ERlVSNVC8fY4SliXnKx0vS1PBP3hMPKH4A9CWhzqgp1WGOZoONClvv9rPg825oLvhilc2"/></div></div>
+</div>
+</div>
+</div>
+<!-- Scheduled -->
+<div class="w-[320px] flex flex-col gap-md">
+<div class="flex items-center justify-between px-sm"><div class="flex items-center gap-sm"><h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest text-primary">Scheduled</h3><span class="bg-primary text-on-primary px-2 py-0.5 rounded-full text-[10px] font-bold">3</span></div></div>
+<div class="flex-1 bg-primary/5 rounded-xl p-sm space-y-md overflow-y-auto border border-dashed border-primary/30">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-md border-l-4 border-primary hover:shadow-xl transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-bold">Tomorrow, 10:30 AM</span><div class="flex items-center gap-1 text-primary"><span class="material-symbols-outlined text-[14px]">event_available</span></div></div>
+<h4 class="font-bold text-on-surface mb-xs">Rajesh Iyer</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant flex items-center gap-sm"><span class="material-symbols-outlined text-[16px]">person_search</span> Dr. Amit K. (Orthopedics)</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">😊</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Confirmed</span></div><div class="w-8 h-8 rounded-full border-2 border-primary overflow-hidden"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYpRdwfUqbythl-0x7GpFje5trQIpwjivLX9rvHvbEUDsqZwGtWz3rhfp9b9YEJzfGK3DX9yZhRCH9C23-fD912HvRWHtItP0H8ei6uba7R3KidVFyP-iGUDiri-2dQh3lf9JOcplO356m5tFv8ZlOr2Bd8koMuVlLR_P10LKxJVB-qrWayEueDd-EFJ_oB8bk5bbnvc2HbZxyeEez4U44j6ozweV2T5NvbtfutrR2fM6AXjyIRBhuNbJ-6aFNs5u3PGcNQ-DIKGRH"/></div></div>
+</div>
+</div>
+</div>
+<!-- Visited -->
+<div class="w-[320px] flex flex-col gap-md">
+<div class="flex items-center justify-between px-sm"><div class="flex items-center gap-sm"><h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest text-secondary">Visited</h3><span class="bg-secondary text-on-primary px-2 py-0.5 rounded-full text-[10px] font-bold">42</span></div></div>
+<div class="flex-1 bg-secondary/5 rounded-xl p-sm space-y-md overflow-y-auto border border-dashed border-secondary/30">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/20 opacity-80 hover:opacity-100 transition-all cursor-pointer">
+<div class="flex justify-between items-start mb-sm"><span class="text-[10px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-bold">Yesterday</span><span class="material-symbols-outlined text-secondary text-[16px]">verified</span></div>
+<h4 class="font-bold text-on-surface mb-xs">Meena Gupta</h4>
+<div class="space-y-1"><p class="text-body-sm text-on-surface-variant">Follow-up: 1 week</p></div>
+<div class="mt-md flex items-center justify-between"><div class="flex items-center gap-xs"><span class="text-sm">🤩</span><span class="text-[11px] font-bold text-on-surface-variant uppercase">Delighted</span></div><div class="w-8 h-8 rounded-full border-2 border-secondary/20 overflow-hidden"><img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyY3w-5hc251Wt5RM_dhpw3qXFda9l2nCVq_eXGDQlrI_faRhwQQkEbOywpzljfat2pEeXHV-NZSJIu_vGvNec2WjcDjpJt1L5O_3teQ3YqzoAXdYUbpqQmLNgUoDjw2_ubXTw6pr4YS1Q4fBoal3J0BIYVrPf20V7RNRYEtOhkwfi4pWtS1puJGqS-YO7FQGmdbgcjBfl7tGo7W1pkoBry19VKRyyU_fzlTR9c21xIksY4BKwnQCdzdYu18WausYni05fQTnMWQ0Q"/></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ PAGE 3: ANALYTICS ============ -->
+<section class="page-section" id="page-analytics">
+<div class="flex justify-between items-end mb-xl">
+<div><h2 class="font-headline-lg text-headline-lg text-on-background">Clinic Performance Analytics</h2><p class="text-on-surface-variant font-body-md">Real-time insights from your AI receptionist & patient interactions.</p></div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-xs px-md py-2 bg-surface-container border border-outline-variant rounded-lg font-label-md hover:bg-surface-container-high transition-all"><span class="material-symbols-outlined text-[18px]">filter_list</span> Last 30 Days</button>
+<button class="flex items-center gap-xs px-md py-2 bg-primary text-on-primary rounded-lg font-label-md hover:shadow-lg hover:translate-y-[-2px] transition-all"><span class="material-symbols-outlined text-[18px]">download</span> Export Report</button>
+</div>
+</div>
+<div class="bento-grid mb-lg">
+<div class="col-span-12 md:col-span-3 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
+<div><div class="flex justify-between items-start mb-md"><div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined">call</span></div><span class="text-primary font-label-sm flex items-center bg-primary/5 px-2 py-0.5 rounded-full">+12.5%</span></div><p class="text-on-surface-variant font-label-md">Total Calls</p><h3 class="font-headline-lg text-headline-lg font-bold">1,482</h3></div>
+<div class="mt-md h-1 bg-surface-container-low rounded-full overflow-hidden"><div class="w-[75%] h-full bg-primary"></div></div>
+</div>
+<div class="col-span-12 md:col-span-3 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
+<div><div class="flex justify-between items-start mb-md"><div class="w-10 h-10 rounded-lg bg-tertiary-container/10 flex items-center justify-center text-tertiary-container"><span class="material-symbols-outlined">event_available</span></div><span class="text-tertiary-container font-label-sm flex items-center bg-tertiary-container/5 px-2 py-0.5 rounded-full">+8.2%</span></div><p class="text-on-surface-variant font-label-md">Total Bookings</p><h3 class="font-headline-lg text-headline-lg font-bold">342</h3></div>
+<div class="mt-md h-1 bg-surface-container-low rounded-full overflow-hidden"><div class="w-[45%] h-full bg-tertiary-container"></div></div>
+</div>
+<div class="col-span-12 md:col-span-3 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
+<div><div class="flex justify-between items-start mb-md"><div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">trending_up</span></div><span class="text-secondary font-label-sm flex items-center bg-secondary/5 px-2 py-0.5 rounded-full">+2.1%</span></div><p class="text-on-surface-variant font-label-md">Conversion Rate</p><h3 class="font-headline-lg text-headline-lg font-bold">23.1%</h3></div>
+<div class="mt-md h-1 bg-surface-container-low rounded-full overflow-hidden"><div class="w-[23%] h-full bg-secondary"></div></div>
+</div>
+<div class="col-span-12 md:col-span-3 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30 flex flex-col justify-between">
+<div><div class="flex justify-between items-start mb-md"><div class="w-10 h-10 rounded-lg bg-error/10 flex items-center justify-center text-error"><span class="material-symbols-outlined">call_missed</span></div><span class="text-error font-label-sm flex items-center bg-error/5 px-2 py-0.5 rounded-full">-14.0%</span></div><p class="text-on-surface-variant font-label-md">Missed Calls</p><h3 class="font-headline-lg text-headline-lg font-bold">12</h3></div>
+<div class="mt-md h-1 bg-surface-container-low rounded-full overflow-hidden"><div class="w-[5%] h-full bg-error"></div></div>
+</div>
+</div>
+<div class="bento-grid">
+<div class="col-span-12 lg:col-span-8 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30 min-h-[400px]">
+<div class="flex justify-between items-center mb-lg">
+<div><h4 class="font-headline-md text-headline-md font-bold">Daily Call Trend</h4><p class="text-body-sm text-on-surface-variant">Volume of calls handled by AI vs human staff</p></div>
+<div class="flex gap-4"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-primary"></div><span class="text-label-sm">AI Agent</span></div><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-outline-variant"></div><span class="text-label-sm">Manual</span></div></div>
+</div>
+<div class="relative h-64 mt-lg">
+<div class="absolute inset-0 flex items-end justify-between px-md">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 1000 200">
+<path class="fill-primary/10" d="M0,180 Q50,150 100,160 T200,120 T300,140 T400,80 T500,100 T600,60 T700,90 T800,40 T900,70 T1000,30 L1000,200 L0,200 Z"></path>
+<path d="M0,180 Q50,150 100,160 T200,120 T300,140 T400,80 T500,100 T600,60 T700,90 T800,40 T900,70 T1000,30" fill="none" stroke="#007EA7" stroke-width="3"></path>
+</svg>
+</div>
+<div class="absolute -bottom-8 left-0 w-full flex justify-between text-label-sm text-on-surface-variant px-md"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30">
+<h4 class="font-headline-md text-headline-md font-bold mb-md">Conversion Funnel</h4>
+<div class="space-y-6 mt-lg">
+<div class="relative"><div class="flex justify-between items-center mb-2"><span class="text-label-md">Total Calls</span><span class="font-bold">1,482</span></div><div class="w-full h-10 bg-primary/5 rounded-lg overflow-hidden border border-primary/10"><div class="h-full bg-primary" style="width:100%"></div></div></div>
+<div class="relative"><div class="flex justify-between items-center mb-2"><span class="text-label-md">Interested Leads</span><span class="font-bold">890</span></div><div class="w-full h-10 bg-primary/5 rounded-lg overflow-hidden border border-primary/10"><div class="h-full bg-primary/80 mx-auto" style="width:60%"></div></div><div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded border border-outline-variant text-[10px] text-on-surface-variant">60% Dropoff</div></div>
+<div class="relative"><div class="flex justify-between items-center mb-2"><span class="text-label-md">Scheduled</span><span class="font-bold">410</span></div><div class="w-full h-10 bg-primary/5 rounded-lg overflow-hidden border border-primary/10"><div class="h-full bg-primary/60 mx-auto" style="width:30%"></div></div></div>
+<div class="relative"><div class="flex justify-between items-center mb-2"><span class="text-label-md">Booked & Confirmed</span><span class="font-bold">342</span></div><div class="w-full h-10 bg-primary/5 rounded-lg overflow-hidden border border-primary/10"><div class="h-full bg-primary/40 mx-auto" style="width:23%"></div></div></div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30">
+<h4 class="font-headline-md text-headline-md font-bold mb-md">Language Distribution</h4>
+<div class="flex items-center justify-center py-lg relative">
+<div class="w-48 h-48 rounded-full border-[12px] border-primary" style="clip-path:circle(50% at 50% 50%);border-color:#007EA7 #007EA7 #acd2ff #cee6f2"></div>
+<div class="absolute inset-0 flex flex-col items-center justify-center"><span class="font-bold text-2xl">4</span><span class="text-label-sm text-on-surface-variant">Languages</span></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-primary"></div><span class="text-label-sm">English (65%)</span></div>
+<div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-primary-container"></div><span class="text-label-sm">Hindi (20%)</span></div>
+<div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-secondary-container"></div><span class="text-label-sm">Telugu (10%)</span></div>
+<div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-surface-variant"></div><span class="text-label-sm">Others (5%)</span></div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30">
+<h4 class="font-headline-md text-headline-md font-bold mb-md">Call Sentiment</h4>
+<div class="space-y-6 mt-lg">
+<div><div class="flex justify-between mb-1"><span class="text-label-md flex items-center gap-1"><span class="material-symbols-outlined text-green-500 text-[18px]">sentiment_satisfied</span> Positive</span><span class="font-bold">78%</span></div><div class="w-full h-2 bg-surface-container-low rounded-full"><div class="h-full bg-green-500 rounded-full" style="width:78%"></div></div></div>
+<div><div class="flex justify-between mb-1"><span class="text-label-md flex items-center gap-1"><span class="material-symbols-outlined text-yellow-500 text-[18px]">sentiment_neutral</span> Neutral</span><span class="font-bold">15%</span></div><div class="w-full h-2 bg-surface-container-low rounded-full"><div class="h-full bg-yellow-500 rounded-full" style="width:15%"></div></div></div>
+<div><div class="flex justify-between mb-1"><span class="text-label-md flex items-center gap-1"><span class="material-symbols-outlined text-red-500 text-[18px]">sentiment_very_dissatisfied</span> Negative</span><span class="font-bold">7%</span></div><div class="w-full h-2 bg-surface-container-low rounded-full"><div class="h-full bg-red-500 rounded-full" style="width:7%"></div></div></div>
+</div>
+<div class="mt-xl p-md bg-surface-container-low rounded-lg border border-outline-variant/30"><p class="text-body-sm text-on-surface-variant italic">"AI handled 92% of queries successfully. Positive sentiment increased by 4% compared to last week."</p></div>
+</div>
+<div class="col-span-12 lg:col-span-4 bg-white p-lg rounded-xl shadow-sm border border-outline-variant/30">
+<div class="flex justify-between items-center mb-md"><h4 class="font-headline-md text-headline-md font-bold">Peak Hours</h4><span class="text-label-sm text-on-surface-variant">Weekly Heatmap</span></div>
+<div class="grid grid-cols-6 gap-1 mt-md">
+<div class="h-10 bg-primary/10 rounded"></div><div class="h-10 bg-primary/20 rounded"></div><div class="h-10 bg-primary/40 rounded"></div><div class="h-10 bg-primary/10 rounded"></div><div class="h-10 bg-primary/5 rounded"></div><div class="h-10 bg-primary/5 rounded"></div>
+<div class="h-10 bg-primary/20 rounded"></div><div class="h-10 bg-primary/60 rounded"></div><div class="h-10 bg-primary/90 rounded"></div><div class="h-10 bg-primary/40 rounded"></div><div class="h-10 bg-primary/20 rounded"></div><div class="h-10 bg-primary/10 rounded"></div>
+<div class="h-10 bg-primary/40 rounded"></div><div class="h-10 bg-primary/90 rounded"></div><div class="h-10 bg-primary/100 rounded"></div><div class="h-10 bg-primary/80 rounded"></div><div class="h-10 bg-primary/40 rounded"></div><div class="h-10 bg-primary/20 rounded"></div>
+<div class="h-10 bg-primary/20 rounded"></div><div class="h-10 bg-primary/60 rounded"></div><div class="h-10 bg-primary/80 rounded"></div><div class="h-10 bg-primary/40 rounded"></div><div class="h-10 bg-primary/10 rounded"></div><div class="h-10 bg-primary/5 rounded"></div>
+<div class="h-10 bg-primary/5 rounded"></div><div class="h-10 bg-primary/10 rounded"></div><div class="h-10 bg-primary/20 rounded"></div><div class="h-10 bg-primary/10 rounded"></div><div class="h-10 bg-primary/5 rounded"></div><div class="h-10 bg-primary/5 rounded"></div>
+</div>
+<div class="flex justify-between text-[10px] text-on-surface-variant mt-2 px-1"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span><span>12 AM</span></div>
+<div class="mt-md flex items-center gap-md"><div class="flex items-center gap-1"><div class="w-3 h-3 bg-primary rounded-sm"></div><span class="text-label-sm">High Load</span></div><div class="flex items-center gap-1"><div class="w-3 h-3 bg-primary/20 rounded-sm"></div><span class="text-label-sm">Low Load</span></div></div>
+</div>
+</div>
+<footer class="mt-xl flex justify-between items-center text-on-surface-variant font-label-sm border-t border-outline-variant/30 pt-lg">
+<p>© 2024 Sri Aakrithis AI Systems</p>
+<div class="flex gap-lg"><a class="hover:text-primary" href="#">System Status: All Operational</a><a class="hover:text-primary" href="#">Privacy Policy</a><a class="hover:text-primary" href="#">Help Center</a></div>
+</footer>
+</section>
+
+<!-- ============ PAGE 4: CALLS ============ -->
+<section class="page-section" id="page-calls">
+<div class="flex justify-between items-end mb-sm">
+<div><h2 class="font-headline-lg text-headline-lg text-on-surface">Call Insights Center</h2><p class="text-on-surface-variant font-body-md">Real-time analysis of clinic reception traffic.</p></div>
+<div class="flex gap-sm">
+<button class="flex items-center gap-xs px-md py-sm bg-surface-container border border-outline-variant/30 rounded-lg text-label-md text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[18px]">filter_list</span> Filter By Intent</button>
+<button class="flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded-lg text-label-md shadow-sm hover:opacity-90 transition-opacity"><span class="material-symbols-outlined text-[18px]">download</span> Export Reports</button>
+</div>
+</div>
+<section class="grid grid-cols-4 gap-lg mb-md">
+<div class="col-span-3 glass-panel rounded-xl p-lg border border-outline-variant/30 flex flex-col gap-md">
+<div class="flex justify-between items-center"><h3 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Top Patient Intents (Last 24h)</h3><span class="text-primary font-label-sm">Live Updates</span></div>
+<div class="grid grid-cols-4 gap-lg">
+<div class="p-md rounded-lg bg-surface-container-low border border-primary/10"><p class="text-on-surface-variant text-label-sm">New Bookings</p><div class="flex items-baseline gap-xs"><span class="text-headline-md font-bold text-on-surface">42</span><span class="text-[10px] text-primary">↑ 12%</span></div><div class="w-full h-1 bg-outline-variant/20 rounded-full mt-sm overflow-hidden"><div class="h-full bg-primary w-[70%]"></div></div></div>
+<div class="p-md rounded-lg bg-surface-container-low border border-primary/10"><p class="text-on-surface-variant text-label-sm">Cancellations</p><div class="flex items-baseline gap-xs"><span class="text-headline-md font-bold text-on-surface">08</span><span class="text-[10px] text-error">↓ 3%</span></div><div class="w-full h-1 bg-outline-variant/20 rounded-full mt-sm overflow-hidden"><div class="h-full bg-error w-[15%]"></div></div></div>
+<div class="p-md rounded-lg bg-surface-container-low border border-primary/10"><p class="text-on-surface-variant text-label-sm">Prescription Rx</p><div class="flex items-baseline gap-xs"><span class="text-headline-md font-bold text-on-surface">19</span><span class="text-[10px] text-on-surface-variant">--</span></div><div class="w-full h-1 bg-outline-variant/20 rounded-full mt-sm overflow-hidden"><div class="h-full bg-secondary w-[40%]"></div></div></div>
+<div class="p-md rounded-lg bg-surface-container-low border border-primary/10"><p class="text-on-surface-variant text-label-sm">Insurance Queries</p><div class="flex items-baseline gap-xs"><span class="text-headline-md font-bold text-on-surface">31</span><span class="text-[10px] text-primary">↑ 5%</span></div><div class="w-full h-1 bg-outline-variant/20 rounded-full mt-sm overflow-hidden"><div class="h-full bg-tertiary w-[55%]"></div></div></div>
+</div>
+</div>
+<div class="col-span-1 glass-panel rounded-xl p-lg border border-primary-container/20 bg-gradient-to-br from-surface-container-low to-primary-container/5">
+<div class="flex items-center gap-sm mb-md"><span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL'1">auto_awesome</span><h3 class="font-label-md text-label-md font-bold text-primary">AI RECOMMENDATIONS</h3></div>
+<ul class="space-y-md">
+<li class="flex gap-sm items-start"><span class="material-symbols-outlined text-primary text-[16px] mt-xs">lightbulb</span><p class="text-[12px] leading-snug text-on-surface-variant">Update "Cancellations" FAQ—3 callers asked about the 24h grace period today.</p></li>
+<li class="flex gap-sm items-start"><span class="material-symbols-outlined text-primary text-[16px] mt-xs">priority_high</span><p class="text-[12px] leading-snug text-on-surface-variant">High sentiment drop on Insurance calls. Consider staff retraining on New Policy X.</p></li>
+</ul>
+</div>
+</section>
+<section class="space-y-md">
+<h4 class="font-label-md text-label-md text-on-surface-variant mb-xs">Recent Conversations</h4>
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant/30 flex items-center gap-lg hover:shadow-md transition-shadow group">
+<button class="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-all"><span class="material-symbols-outlined" style="font-variation-settings:'FILL'1">play_arrow</span></button>
+<div class="flex-1"><div class="flex items-center justify-between mb-xs"><div class="flex items-center gap-sm"><span class="font-label-md text-label-md text-on-surface font-bold">Johnathan Smith</span><span class="text-[11px] text-on-surface-variant">• 12:45 PM</span></div><div class="flex items-center gap-sm"><span class="px-sm py-xs rounded bg-primary-container/10 text-primary text-[10px] font-bold uppercase tracking-tight">New Booking</span><span class="flex items-center gap-xs px-sm py-xs rounded bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-tight"><span class="material-symbols-outlined text-[12px]">sentiment_satisfied</span> Positive</span><span class="text-[11px] font-mono text-on-surface-variant bg-surface-container rounded px-sm">04:22</span></div></div>
+<div class="flex items-center gap-md"><div class="flex-1 flex items-end gap-[2px] h-8 bg-surface-container-low rounded-lg px-md"><div class="waveform-bar h-[40%]"></div><div class="waveform-bar h-[60%]"></div><div class="waveform-bar h-[20%]"></div><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[50%]"></div><div class="waveform-bar h-[90%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[60%]"></div><div class="waveform-bar h-[40%]"></div><div class="waveform-bar h-[70%]"></div><div class="waveform-bar h-[50%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[85%]"></div><div class="waveform-bar h-[45%]"></div><div class="waveform-bar h-[25%]"></div><div class="waveform-bar h-[55%]"></div><div class="waveform-bar h-[75%]"></div><div class="waveform-bar h-[40%]"></div><div class="waveform-bar h-[60%]"></div><div class="waveform-bar h-[20%]"></div></div><div class="w-1/3 border-l border-outline-variant/30 pl-md"><p class="text-[12px] italic text-on-surface-variant line-clamp-1">"Patient wants to schedule a root canal for next Tuesday..."</p></div></div></div>
+<button class="p-sm text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant/30 flex items-center gap-lg hover:shadow-md transition-shadow group">
+<button class="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-all"><span class="material-symbols-outlined" style="font-variation-settings:'FILL'1">play_arrow</span></button>
+<div class="flex-1"><div class="flex items-center justify-between mb-xs"><div class="flex items-center gap-sm"><span class="font-label-md text-label-md text-on-surface font-bold">Unknown Caller (+1 555-0102)</span><span class="text-[11px] text-on-surface-variant">• 11:12 AM</span></div><div class="flex items-center gap-sm"><span class="px-sm py-xs rounded bg-error-container/10 text-error text-[10px] font-bold uppercase tracking-tight">Cancellation</span><span class="flex items-center gap-xs px-sm py-xs rounded bg-orange-100 text-orange-700 text-[10px] font-bold uppercase tracking-tight"><span class="material-symbols-outlined text-[12px]">sentiment_neutral</span> Neutral</span><span class="text-[11px] font-mono text-on-surface-variant bg-surface-container rounded px-sm">01:45</span></div></div>
+<div class="flex items-center gap-md"><div class="flex-1 flex items-end gap-[2px] h-8 bg-surface-container-low rounded-lg px-md"><div class="waveform-bar h-[20%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[10%]"></div><div class="waveform-bar h-[40%]"></div><div class="waveform-bar h-[20%]"></div><div class="waveform-bar h-[50%]"></div><div class="waveform-bar h-[10%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[20%]"></div><div class="waveform-bar h-[35%]"></div><div class="waveform-bar h-[25%]"></div><div class="waveform-bar h-[15%]"></div><div class="waveform-bar h-[45%]"></div><div class="waveform-bar h-[25%]"></div><div class="waveform-bar h-[10%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[40%]"></div><div class="waveform-bar h-[20%]"></div><div class="waveform-bar h-[30%]"></div><div class="waveform-bar h-[10%]"></div></div><div class="w-1/3 border-l border-outline-variant/30 pl-md"><p class="text-[12px] italic text-on-surface-variant line-clamp-1">"Patient cancelling due to unexpected work travel..."</p></div></div></div>
+<button class="p-sm text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-md border border-outline-variant/30 flex items-center gap-lg hover:shadow-md transition-shadow group">
+<button class="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-all"><span class="material-symbols-outlined" style="font-variation-settings:'FILL'1">play_arrow</span></button>
+<div class="flex-1"><div class="flex items-center justify-between mb-xs"><div class="flex items-center gap-sm"><span class="font-label-md text-label-md text-on-surface font-bold">Maria Garcia</span><span class="text-[11px] text-on-surface-variant">• 10:30 AM</span></div><div class="flex items-center gap-sm"><span class="px-sm py-xs rounded bg-secondary-container/20 text-secondary text-[10px] font-bold uppercase tracking-tight">Insurance Query</span><span class="flex items-center gap-xs px-sm py-xs rounded bg-red-100 text-red-700 text-[10px] font-bold uppercase tracking-tight"><span class="material-symbols-outlined text-[12px]">sentiment_very_dissatisfied</span> Frustrated</span><span class="text-[11px] font-mono text-on-surface-variant bg-surface-container rounded px-sm">08:14</span></div></div>
+<div class="flex items-center gap-md"><div class="flex-1 flex items-end gap-[2px] h-8 bg-surface-container-low rounded-lg px-md"><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[90%]"></div><div class="waveform-bar h-[85%]"></div><div class="waveform-bar h-[95%]"></div><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[100%]"></div><div class="waveform-bar h-[70%]"></div><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[90%]"></div><div class="waveform-bar h-[95%]"></div><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[90%]"></div><div class="waveform-bar h-[85%]"></div><div class="waveform-bar h-[95%]"></div><div class="waveform-bar h-[70%]"></div><div class="waveform-bar h-[80%]"></div><div class="waveform-bar h-[90%]"></div><div class="waveform-bar h-[100%]"></div><div class="waveform-bar h-[85%]"></div><div class="waveform-bar h-[90%]"></div></div><div class="w-1/3 border-l border-outline-variant/30 pl-md"><p class="text-[12px] italic text-on-surface-variant line-clamp-1">"Patient upset about unexpected out-of-pocket costs..."</p></div></div></div>
+<button class="p-sm text-outline hover:text-primary transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</div>
+</section>
+<section class="grid grid-cols-3 gap-lg mt-md">
+<div class="col-span-1 bg-surface-container rounded-xl p-lg border border-outline-variant/30">
+<h4 class="font-label-md text-label-md text-on-surface mb-md">Peak Calling Times</h4>
+<div class="flex items-end gap-xs h-32">
+<div class="w-full bg-primary/20 rounded-t h-[20%]"></div><div class="w-full bg-primary/20 rounded-t h-[30%]"></div><div class="w-full bg-primary/20 rounded-t h-[60%]"></div><div class="w-full bg-primary/40 rounded-t h-[80%]"></div><div class="w-full bg-primary/20 rounded-t h-[50%]"></div><div class="w-full bg-primary/20 rounded-t h-[40%]"></div><div class="w-full bg-primary/20 rounded-t h-[25%]"></div>
+</div>
+<div class="flex justify-between text-[10px] text-on-surface-variant mt-sm"><span>9AM</span><span>12PM</span><span>3PM</span><span>6PM</span></div>
+</div>
+<div class="col-span-2 bg-[#00171F] rounded-xl p-lg flex gap-lg relative overflow-hidden">
+<div class="flex-1 relative z-10">
+<h4 class="font-label-md text-label-md text-on-primary mb-sm">AI Training Status</h4>
+<p class="text-[13px] text-on-primary/70 mb-lg">The AI Receptionist has processed 1,240 calls this week with a 94% intent accuracy rate.</p>
+<div class="flex items-center gap-md">
+<div class="flex -space-x-2">
+<img alt="avatar" class="h-8 w-8 rounded-full border-2 border-[#00171F]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkgTtLQIkFNQUS9hT2cuJdJRwT9gfzrYWYs6ARR_rRrbVWGtPTc_LtSOr7Ej_PDo_ZniHBOezUeGRc5proBgcYBOdpQ4pzWMP1EV6drMjpg29HJo_peupRqoVgDlnB6XtLT0ALwQ3SpdCPb9avWb6t49DoMbaQ5hB7YBfYetuuzsevRu-sAhFyl8aMb0FdZJ7GvsTk-gpdWEydBE-pLlkJ-sWMXxKuLYeTFBgC_HyFG1tDPhWEe5YVSsnZlKeaRJObtGte2R5hjUtp"/>
+<img alt="avatar" class="h-8 w-8 rounded-full border-2 border-[#00171F]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCafAGexg04yiu4TE16AMg3uH8bAnnGA8vJIbKSjEOqmPHgsLSGKcWt6rkwC4JfB8mZVEW-smYDRI1J3eJK0co_BadUA1-wPlO4u2tjGTkblJon0rm91iAiG0AyQ6lnHeVT-DvTMpNbE3ygk8Pzb1abhQuQZSjz2Esk6QPoiWU_4ejW6ALow48qtr__aU_oQlK0if4CGrVobAtbP5RmPsBVy5nIyWf99J13vRn_8geTxA6lS_B_xeDD1hhVdNoN_l0qZT-jJ8jgKEKK"/>
+<img alt="avatar" class="h-8 w-8 rounded-full border-2 border-[#00171F]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDc-VIwQsrBfWi7KzMBnGl7OZ4r0mvGeopo7mFmtToTovFbS9NuVSCG4lkTqYECRKFpKJfMSOlc3LmW5FNrSvO5nt7ArrzIR7xGVuvTiFjyc-tzUKoFw_bJkY4946MyfBKzS8_BdPZn5-coZ1uNtnzqTEWg4Zyu3EGQqSX7LieUpTyrbLHDNMEDkLpI8DVdhAV_nOhe1hdCvkAg8qjDSiD8pnrI1CXysQJNeE91fRgV6USOcrV8KXkxMAHd7IDhxsqzBjyzqyGDlf5p"/>
+</div>
+<span class="text-[11px] text-on-primary/50">Used by 12 Clinic Staff</span>
+</div>
+</div>
+<div class="w-1/3 relative z-10 flex flex-col justify-center items-center">
+<div class="relative h-20 w-20">
+<svg class="h-full w-full" viewbox="0 0 36 36">
+<path class="text-white/10" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="94, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center"><span class="text-on-primary font-bold text-label-md">94%</span></div>
+</div>
+</div>
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+</div>
+</section>
+</section>
+
+</main>
+
+<!-- ====== FAB BUTTONS (Page-specific) ====== -->
+<button class="fixed bottom-xl right-xl bg-primary text-on-primary w-16 h-16 rounded-full shadow-lg hover:shadow-2xl hover:scale-110 transition-all z-50 flex items-center justify-center group fab-overview" id="fab-overview">
+<span class="material-symbols-outlined text-[32px] group-hover:rotate-90 transition-transform duration-300">add</span>
+<span class="absolute right-20 bg-primary text-on-primary px-md py-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap font-label-md">New Call Record</span>
+</button>
+<button class="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all group z-50 fab-crm" id="fab-crm" style="display:none">
+<span class="material-symbols-outlined text-[28px]">smart_toy</span>
+<div class="absolute right-full mr-md bg-[#00171F] text-white px-md py-sm rounded-xl text-label-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Ask AI to prioritize leads</div>
+</button>
+<button class="fixed bottom-margin right-margin w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-all z-50 fab-analytics" id="fab-analytics" style="display:none" onclick="toggleAIPanel()">
+<span class="material-symbols-outlined text-[28px]">auto_awesome</span>
+</button>
+
+<!-- ====== AI SIDE PANEL (Analytics) ====== -->
+<div class="fixed right-0 top-20 h-[calc(100vh-80px)] w-[320px] bg-white shadow-xl border-l border-outline-variant/30 translate-x-full z-30" id="ai-panel">
+<div class="p-lg h-full flex flex-col">
+<div class="flex justify-between items-center mb-lg">
+<h5 class="font-headline-md text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">auto_awesome</span> AI Recommendations</h5>
+<button class="material-symbols-outlined text-outline" onclick="toggleAIPanel()">close</button>
+</div>
+<div class="space-y-lg overflow-y-auto hide-scrollbar">
+<div class="p-md rounded-xl bg-primary/5 border border-primary/20"><h6 class="font-label-md text-primary mb-1">Peak Hour Alert</h6><p class="text-body-sm">Traffic expected to spike in 30 mins. Recommending shifting AI to 'High Priority' mode.</p></div>
+<div class="p-md rounded-xl bg-tertiary-container/5 border border-tertiary-container/20"><h6 class="font-label-md text-tertiary-container mb-1">Conversion Tip</h6><p class="text-body-sm">Hindi speaking patients are dropping off at the "Schedule" stage. Update Hindi script for better retention.</p></div>
+<div class="p-md rounded-xl border border-outline-variant/30"><h6 class="font-label-md mb-1">Sentiment Shift</h6><p class="text-body-sm">Drastic improvement in sentiment for 'Appointment Rescheduling' calls (+12%).</p></div>
+</div>
+<div class="mt-auto pt-lg"><button class="w-full py-3 bg-[#00171F] text-white rounded-xl font-label-md flex items-center justify-center gap-2"><span class="material-symbols-outlined text-[20px]">chat</span> Ask AI Assistant</button></div>
+</div>
+</div>
+
+<script>
+// ===== PAGE SWITCHING =====
+const pageMeta = {
+  overview: { name: 'Clinic Reception', role: 'Admin', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAxNg0y4jYz5Dt413CNAoBr3rIYU07bjilCcfhu3K3dvxgn4vtfcOOoye7itnnWRchIy0k9CSSfcTfeuaVcrTeEr2bu2AlwEr59bJzA53tOFMh_ulDHsyKB_aZWo-RY1bnRqBnG9DvSZzbxaEQib1PrSIXPSWkgSzFIOdbqHBPHFHhotFFvLCjHnzaB7yZwiqgQeF2kxOb11YlJZC2kUIjWGkX0UK3AduLTwN79VRL96musYamG6HsTg3vHO9qfSdSfLse_Z12ti2Yi' },
+  crm: { name: 'Priya Sharma', role: 'Lead Reception', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAWRQ3LfeczXzzWRi3OY9jJbu4TYKuzx4PGXzBXqOrthvSi0B1X6YIh2cYOR44wFTl94baS7jBUuiTFKiw7px8e1DV6HWhxoWu8lGjy_caU-6L3MdET4Lj6jtU-u8QEQrWnyeUY8_1QGo9kCokXl-mOm2SNtQYFxwofpHNHslXDsGk-VG2GCWPJFJxkND02Pt8CwI-HLsZp7EZpKZIRmBunuyCHf56BedY5bV7m88gqRWhlHpV1MERIjPyVwwkDPXe_V4m3u3Zx69er' },
+  analytics: { name: 'Dr. Aakrithis', role: 'Medical Director', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBjy3JsP3EriFIC-EHu6p4tz0AQqX2dQY7OE23yxpmFPPPq_aik1KIPu4PsBwCt1imp6AzFnemVbWvaHCY3e4uGG62CSBj6o6f6G-o7jsAJHrW-C8HBHo-HZOz8GpTQe5K6N55V3jd10pxpP5HSn-h5AuGneeYAaEd0M5URaWYec6yqZ8oAOIYFcX6aOyj3jcmKkYQ_3EhW-BjOqK--U7Ay67cxkB7Jg5PI4gZuy7UUVm_yoUTTSB7rjQSKUgNRLZl_XtkcoN_RwQ2y' },
+  calls: { name: 'Dr. Aakrithis', role: 'Administrator', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA0mTpGCkDwttVoxSkdu4rwByoofdlEJc9EWxrJR-997Q-dUilfKon64olYeFGUHz-ajRh3JEh3vgMGOa7LNbWfzfqgIq0-lzqa9d9sOmKjK5ARwncQChAhOKqPHhjfw4sXOkJj_SrJi_nCxi-6oq_I_DtBBSeWvj7FDNjALBlFXjyHtzHHwP9tYC64qnP7ECH9OLo1qZsMMYj58Jf3Dn0aPOmUVl2nFq90NP4cwnJ6iJuFWnXElTY6OrmbYknWY14HRDcr-D2P4KmE' }
+};
+
+function switchPage(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('border-l-4', 'border-primary', 'bg-surface-variant/10', 'text-on-primary', 'font-bold', 'backdrop-blur-md');
+    link.classList.add('text-on-surface-variant/70');
+    if (link.dataset.page === page) {
+      link.classList.add('border-l-4', 'border-primary', 'bg-surface-variant/10', 'text-on-primary', 'font-bold', 'backdrop-blur-md');
+      link.classList.remove('text-on-surface-variant/70');
+    }
+  });
+
+  // Update header
+  const meta = pageMeta[page];
+  if (meta) {
+    document.getElementById('headerName').textContent = meta.name;
+    document.getElementById('headerRole').textContent = meta.role;
+    document.getElementById('headerAvatar').src = meta.avatar;
+  }
+
+  // Toggle FABs
+  document.querySelectorAll('[id^="fab-"]').forEach(f => f.style.display = 'none');
+  const fab = document.getElementById('fab-' + page);
+  if (fab) fab.style.display = 'flex';
+
+  // Hide AI panel when switching away from analytics
+  if (page !== 'analytics') {
+    document.getElementById('ai-panel').classList.remove('open');
+    document.getElementById('ai-panel').classList.add('translate-x-full');
+  }
+}
+
+// ===== OVERVIEW: Transcript Simulation =====
+(function(){
+  const tc = document.getElementById('overviewTranscript');
+  if (!tc) return;
+  const lines = [
+    { sender: 'AI', text: 'Confirmed. I have scheduled you for 2:30 PM today with Dr. Sri Aakrithis.' },
+    { sender: 'JD', text: 'Thank you so much. That is very helpful.' },
+    { sender: 'AI', text: 'You are welcome. Is there anything else I can help you with today?' }
+  ];
+  let idx = 0;
+  setInterval(() => {
+    if (idx >= lines.length) return;
+    const div = document.createElement('div');
+    div.className = 'flex gap-md opacity-0 transition-opacity duration-1000';
+    div.innerHTML = '<span class="' + (lines[idx].sender === 'AI' ? 'text-primary' : 'text-white/40') + ' font-bold font-label-sm shrink-0">' + lines[idx].sender + ':</span><p class="text-on-primary/90 font-body-sm">' + lines[idx].text + '</p>';
+    tc.appendChild(div);
+    setTimeout(() => div.classList.remove('opacity-0'), 100);
+    tc.scrollTop = tc.scrollHeight;
+    idx++;
+  }, 8000);
+})();
+
+// ===== CRM: Card press-scale & nav hover =====
+document.querySelectorAll('#page-crm .pipeline-scroll > div > div > div:nth-child(2) > div').forEach(card => {
+  card.addEventListener('mousedown', () => { card.style.transform = 'scale(0.98)'; });
+  card.addEventListener('mouseup', () => { card.style.transform = 'scale(1)'; });
+  card.addEventListener('mouseleave', () => { card.style.transform = 'scale(1)'; });
+});
+
+// ===== ANALYTICS: AI Panel Toggle =====
+function toggleAIPanel() {
+  const panel = document.getElementById('ai-panel');
+  panel.classList.toggle('translate-x-full');
+  panel.classList.toggle('open');
+}
+
+// ===== CALLS: Waveform Animation =====
+const animateWaveforms = () => {
+  document.querySelectorAll('#page-calls .waveform-bar').forEach(bar => {
+    bar.style.height = (Math.floor(Math.random() * 80) + 20) + '%';
+  });
+};
+setInterval(animateWaveforms, 1500);
+
+// ===== Universal: Button press micro-interaction =====
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('mousedown', function() { this.style.transform = 'scale(0.98)'; });
+  btn.addEventListener('mouseup', function() { this.style.transform = ''; });
+  btn.addEventListener('mouseleave', function() { this.style.transform = ''; });
+});
+
+// ===== Card hover lift (Analytics bento) =====
+document.querySelectorAll('#page-analytics .bento-grid > div').forEach(card => {
+  card.addEventListener('mouseenter', () => { card.style.transform = 'translateY(-4px)'; card.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)'; });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; card.style.boxShadow = ''; });
+});
+</script>
+
+</body>
+</html>
